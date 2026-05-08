@@ -43,7 +43,7 @@ class ServerRunner:
 
     def start(self) -> "ServerRunner":
         if self.is_running:
-            logger.info("Server is already running at %s", self.url)
+            logger.info("Wouse is already running at %s", self.url)
             return self
 
         app = create_app()
@@ -60,7 +60,7 @@ class ServerRunner:
 
         self._thread = Thread(target=self._server.serve_forever, name="wifi-mouse-server", daemon=True)
         self._thread.start()
-        logger.info("WiFi Mouse Server running at %s", self.url)
+        logger.info("Wouse running at %s", self.url)
         return self
 
     def stop(self) -> None:
@@ -83,7 +83,7 @@ def main() -> None:
     local_ip = get_local_ip()
     url = f"http://{local_ip}:{config.port}"
 
-    logger.info("Starting WiFi Mouse Server")
+    logger.info("Starting Wouse")
     logger.info("Open this URL on your phone while connected to the same WiFi:")
     logger.info("")
     logger.info("    %s", url)

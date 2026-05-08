@@ -1,8 +1,8 @@
-# WiFi Mouse Server
+# Wouse
 
 Turn your phone into a wireless trackpad for your laptop over the same WiFi network.
 
-WiFi Mouse Server runs on your computer and serves a fullscreen trackpad interface in your phone browser. Move your finger on the phone to move the laptop mouse, tap to click, and use two fingers for right click.
+Wouse runs on your computer and serves a fullscreen trackpad interface in your phone browser. Move your finger on the phone to move the laptop mouse, tap to click, and use two fingers for right click.
 
 The project includes:
 
@@ -27,7 +27,7 @@ The project includes:
 
 ## How It Works
 
-1. Start WiFi Mouse Server on your laptop.
+1. Start Wouse on your laptop.
 2. The app shows a local network URL, for example:
 
    ```text
@@ -55,10 +55,10 @@ pyinstaller WifiMouseServer.spec
 After the build finishes, the app will be available at:
 
 ```text
-dist\WifiMouseServer.exe
+dist\Wouse.exe
 ```
 
-Open `dist\WifiMouseServer.exe` to start the server.
+Open `dist\Wouse.exe` to start the server.
 
 ### Keep It Running In The Background
 
@@ -84,10 +84,10 @@ from the system tray menu.
 Open the app and enable:
 
 ```text
-Start WiFi Mouse Server when I sign in to Windows
+Start Wouse when I sign in to Windows
 ```
 
-When enabled, the app creates a per-user startup launcher in the Windows Startup folder. On your next sign-in, WiFi Mouse Server starts hidden in the system tray.
+When enabled, the app creates a per-user startup launcher in the Windows Startup folder. On your next sign-in, Wouse starts hidden in the system tray.
 
 Turn the checkbox off to remove the startup launcher.
 
@@ -143,24 +143,24 @@ Available variables:
 
 ```text
 .
-├── run.py
-├── windows_app.py
-├── requirements.txt
-├── requirements-build.txt
-├── WifiMouseServer.spec
-└── wifi_mouse_server
-    ├── config.py
-    ├── desktop_app.py
-    ├── logging_config.py
-    ├── mouse_service.py
-    ├── routes.py
-    ├── server.py
-    ├── startup_manager.py
-    ├── static
-    │   ├── styles.css
-    │   └── trackpad.js
-    └── templates
-        └── index.html
+|-- run.py
+|-- windows_app.py
+|-- requirements.txt
+|-- requirements-build.txt
+|-- WifiMouseServer.spec
+`-- wifi_mouse_server/
+    |-- config.py
+    |-- desktop_app.py
+    |-- logging_config.py
+    |-- mouse_service.py
+    |-- routes.py
+    |-- server.py
+    |-- startup_manager.py
+    |-- static/
+    |   |-- styles.css
+    |   `-- trackpad.js
+    `-- templates/
+        `-- index.html
 ```
 
 ## Sharing The App
@@ -170,7 +170,7 @@ For GitHub, commit the source code and upload built binaries through GitHub Rele
 Recommended release asset:
 
 ```text
-WifiMouseServer.exe
+Wouse.exe
 ```
 
 Do not commit build folders such as:
@@ -184,7 +184,7 @@ build/
 For a more polished public release, create an installer such as:
 
 ```text
-WifiMouseServerSetup.exe
+WouseSetup.exe
 ```
 
 using a Windows installer tool like Inno Setup, then upload the installer to GitHub Releases.

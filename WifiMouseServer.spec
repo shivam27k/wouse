@@ -25,7 +25,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="WifiMouseServer",
+    name="Wouse",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

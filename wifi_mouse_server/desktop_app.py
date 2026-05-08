@@ -30,7 +30,7 @@ class QueueLogHandler(logging.Handler):
 class WifiMouseDesktopApp:
     def __init__(self, root: tk.Tk, start_minimized: bool = False) -> None:
         self.root = root
-        self.root.title("WiFi Mouse Server")
+        self.root.title("Wouse")
         self.root.geometry("520x360")
         self.root.minsize(460, 320)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -70,7 +70,7 @@ class WifiMouseDesktopApp:
         container = ttk.Frame(self.root, padding=22)
         container.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(container, text="WiFi Mouse Server", style="Title.TLabel").pack(anchor=tk.W)
+        ttk.Label(container, text="Wouse", style="Title.TLabel").pack(anchor=tk.W)
         ttk.Label(
             container,
             text="Open this URL on your phone while both devices are on the same WiFi. Closing this window keeps the server running in the system tray.",
@@ -89,7 +89,7 @@ class WifiMouseDesktopApp:
 
         self.startup_check = ttk.Checkbutton(
             container,
-            text="Start WiFi Mouse Server when I sign in to Windows",
+            text="Start Wouse when I sign in to Windows",
             variable=self.startup_var,
             command=self.toggle_startup,
         )
@@ -125,7 +125,7 @@ class WifiMouseDesktopApp:
             logger.exception("Failed to start server")
             self.status_var.set("Server failed to start")
             messagebox.showerror(
-                "WiFi Mouse Server",
+                "Wouse",
                 f"Could not start the server.\n\n{exc}\n\nTry a different WIFI_MOUSE_PORT or close the app using this port.",
             )
 
@@ -145,9 +145,9 @@ class WifiMouseDesktopApp:
     def _start_tray_icon(self) -> None:
         image = self._create_tray_image()
         self.tray_icon = pystray.Icon(
-            "WifiMouseServer",
+            "Wouse",
             image,
-            "WiFi Mouse Server",
+            "Wouse",
             menu=pystray.Menu(
                 pystray.MenuItem("Show", self._tray_show, default=True),
                 pystray.MenuItem("Copy phone URL", self._tray_copy_url),
@@ -200,7 +200,7 @@ class WifiMouseDesktopApp:
         except Exception as exc:
             logger.exception("Failed to update Windows startup setting")
             self.startup_var.set(self.startup_manager.is_enabled())
-            messagebox.showerror("WiFi Mouse Server", f"Could not update startup setting.\n\n{exc}")
+            messagebox.showerror("Wouse", f"Could not update startup setting.\n\n{exc}")
 
     def _drain_logs(self) -> None:
         while True:
@@ -231,7 +231,7 @@ class WifiMouseDesktopApp:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="WiFi Mouse Server desktop app")
+    parser = argparse.ArgumentParser(description="Wouse desktop app")
     parser.add_argument("--minimized", action="store_true", help="Start hidden in the system tray")
     args = parser.parse_args(argv)
 

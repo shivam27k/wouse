@@ -124,6 +124,10 @@ function distance(a, b) {
 }
 
 function handleTouchStart(event) {
+  if (event.target.closest("button")) {
+    return;
+  }
+
   event.preventDefault();
 
   for (const touch of event.changedTouches) {
@@ -148,6 +152,10 @@ function handleTouchStart(event) {
 }
 
 function handleTouchMove(event) {
+  if (event.target.closest("button")) {
+    return;
+  }
+
   event.preventDefault();
 
   for (const touch of event.changedTouches) {
@@ -171,6 +179,10 @@ function handleTouchMove(event) {
 }
 
 function handleTouchEnd(event) {
+  if (event.target.closest("button")) {
+    return;
+  }
+
   event.preventDefault();
   flushMove();
 
@@ -243,6 +255,10 @@ function handleSingleFingerTap() {
 }
 
 function handleTouchCancel(event) {
+  if (event.target.closest("button")) {
+    return;
+  }
+
   event.preventDefault();
   flushMove();
   activeTouches.clear();

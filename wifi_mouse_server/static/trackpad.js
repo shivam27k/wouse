@@ -1,5 +1,6 @@
 const trackpad = document.getElementById("trackpad");
 const connection = document.getElementById("connection");
+const fullscreenButton = document.getElementById("fullscreenButton");
 
 const TAP_MAX_DURATION_MS = 220;
 const TAP_MAX_MOVE_PX = 12;
@@ -83,6 +84,32 @@ function flushMove() {
 function pulse() {
   trackpad.classList.remove("pulse");
   requestAnimationFrame(() => trackpad.classList.add("pulse"));
+}
+
+function enterFullscreen() {
+  const target = document.documentElement;
+  const requestFullscreen =
+    target.requestFullscreen ||
+    target.webkitRequestFullscreen ||
+    target.msRequestFullscreen;
+
+  if (!requestFullscreen) {
+    fullscreenButton.hidden = true;
+    return;
+  }
+
+  requestFullscreen.call(target).catch((error) => {
+    console.error(error);
+  });
+}
+
+function updateFullscreenButton() {
+  const fullscreenElement =
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.msFullscreenElement;
+
+  fullscreenButton.hidden = Boolean(fullscreenElement);
 }
 
 function getPoint(touch) {
@@ -228,5 +255,9 @@ trackpad.addEventListener("touchstart", handleTouchStart, { passive: false });
 trackpad.addEventListener("touchmove", handleTouchMove, { passive: false });
 trackpad.addEventListener("touchend", handleTouchEnd, { passive: false });
 trackpad.addEventListener("touchcancel", handleTouchCancel, { passive: false });
+fullscreenButton.addEventListener("click", enterFullscreen);
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+document.addEventListener("msfullscreenchange", updateFullscreenButton);
 
 document.addEventListener("gesturestart", (event) => event.preventDefault());

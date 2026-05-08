@@ -49,6 +49,29 @@ body {
   color: rgba(244, 247, 251, 0.72);
 }
 
+.status-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#fullscreenButton {
+  appearance: none;
+  border: 1px solid rgba(244, 247, 251, 0.22);
+  border-radius: 8px;
+  background: rgba(244, 247, 251, 0.1);
+  color: #f4f7fb;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 9px 11px;
+  touch-action: manipulation;
+}
+
+#fullscreenButton:active {
+  background: rgba(244, 247, 251, 0.18);
+}
+
 .title {
   font-size: 18px;
   font-weight: 700;

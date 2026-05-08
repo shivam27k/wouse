@@ -14,6 +14,7 @@ The project includes:
 ## Features
 
 - Fullscreen phone trackpad
+- Fullscreen button for supported phone browsers
 - One-finger movement controls the laptop mouse
 - Single tap sends a left click
 - Double tap sends a double click

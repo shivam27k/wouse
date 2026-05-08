@@ -1,0 +1,77 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #101820;
+  color: #f4f7fb;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+#trackpad {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background:
+    linear-gradient(135deg, rgba(45, 156, 219, 0.22), transparent 38%),
+    linear-gradient(315deg, rgba(39, 174, 96, 0.16), transparent 34%),
+    #101820;
+  user-select: none;
+  touch-action: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  color: rgba(244, 247, 251, 0.72);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f4f7fb;
+}
+
+.hint {
+  align-self: center;
+  margin-bottom: 12px;
+  color: rgba(244, 247, 251, 0.58);
+  font-size: 15px;
+  text-align: center;
+}
+
+.pulse {
+  animation: pulse 180ms ease-out;
+}
+
+@keyframes pulse {
+  from {
+    filter: brightness(1.25);
+  }
+  to {
+    filter: brightness(1);
+  }
+}

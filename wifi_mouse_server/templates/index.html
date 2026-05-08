@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#101820" />
+    <title>WiFi Mouse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main id="trackpad" aria-label="WiFi mouse trackpad">
+      <div class="status">
+        <div class="title">WiFi Mouse</div>
+        <div id="connection">Connected</div>
+      </div>
+      <div class="hint">Move one finger to control the pointer</div>
+    </main>
+    <script src="{{ url_for('static', filename='trackpad.js') }}"></script>
+  </body>
+</html>

@@ -16,7 +16,13 @@
           <div id="connection">Connected</div>
         </div>
       </div>
-      <div class="hint">Move one finger to control the pointer</div>
+      <div class="trackpad-center">
+        <div class="hint">One finger moves. Two fingers scroll.</div>
+      </div>
+      <div class="click-buttons" aria-label="Mouse buttons">
+        <button id="leftClickButton" type="button">Left</button>
+        <button id="rightClickButton" type="button">Right</button>
+      </div>
     </main>
     <script src="{{ url_for('static', filename='trackpad.js') }}"></script>
   </body>

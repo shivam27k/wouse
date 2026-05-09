@@ -16,9 +16,13 @@ The project includes:
 - Fullscreen phone trackpad
 - Fullscreen button for supported phone browsers
 - One-finger movement controls the laptop mouse
+- Faster pointer movement tuned for phone use
+- Two-finger scrolling
 - Single tap sends a left click
 - Double tap sends a double click
 - Two-finger tap sends a right click
+- Dedicated left and right mouse buttons
+- Hold the left button while moving to drag or select
 - Shows the laptop LAN URL clearly
 - Runs on the local network
 - No account, pairing, or authentication required

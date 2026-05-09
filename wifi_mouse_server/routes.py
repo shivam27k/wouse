@@ -17,6 +17,13 @@ def create_routes(mouse: MouseService) -> Blueprint:
     def index() -> str:
         return render_template("index.html")
 
+    @bp.after_app_request
+    def disable_browser_cache(response: Response) -> Response:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+        return response
+
     @bp.get("/health")
     def health() -> Response:
         return jsonify({"ok": True})
@@ -58,6 +65,47 @@ def create_routes(mouse: MouseService) -> Blueprint:
                 return _error("Click action must be left, double, or right", status=400)
         except Exception:
             return _error("Mouse click failed", status=500)
+
+        return jsonify({"ok": True})
+
+    @bp.post("/api/scroll")
+    def scroll() -> tuple[Response, int] | Response:
+        data = _json_body()
+        if data is None:
+            return _error("Expected JSON request body", status=400)
+
+        try:
+            amount = float(data["amount"])
+        except (KeyError, TypeError, ValueError):
+            return _error("Scroll request must include numeric amount", status=400)
+
+        try:
+            mouse.scroll(amount)
+        except Exception:
+            return _error("Mouse scroll failed", status=500)
+
+        return jsonify({"ok": True})
+
+    @bp.post("/api/button")
+    def button() -> tuple[Response, int] | Response:
+        data = _json_body()
+        if data is None:
+            return _error("Expected JSON request body", status=400)
+
+        mouse_button = data.get("button")
+        action = data.get("action")
+        if mouse_button not in {"left", "right"}:
+            return _error("Button must be left or right", status=400)
+
+        try:
+            if action == "down":
+                mouse.mouse_down(mouse_button)
+            elif action == "up":
+                mouse.mouse_up(mouse_button)
+            else:
+                return _error("Button action must be down or up", status=400)
+        except Exception:
+            return _error("Mouse button action failed", status=500)
 
         return jsonify({"ok": True})
 

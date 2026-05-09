@@ -80,10 +80,42 @@ body {
 
 .hint {
   align-self: center;
-  margin-bottom: 12px;
   color: rgba(244, 247, 251, 0.58);
   font-size: 15px;
   text-align: center;
+}
+
+.trackpad-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.click-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(520px, 100%);
+  align-self: center;
+}
+
+.click-buttons button {
+  appearance: none;
+  height: 64px;
+  border: 1px solid rgba(244, 247, 251, 0.2);
+  border-radius: 8px;
+  background: rgba(244, 247, 251, 0.12);
+  color: #f4f7fb;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.click-buttons button:active {
+  background: rgba(244, 247, 251, 0.24);
 }
 
 .pulse {

@@ -1,11 +1,19 @@
 const trackpad = document.getElementById("trackpad");
 const connection = document.getElementById("connection");
 const fullscreenButton = document.getElementById("fullscreenButton");
+const leftClickButton = document.getElementById("leftClickButton");
+const rightClickButton = document.getElementById("rightClickButton");
 
 const TAP_MAX_DURATION_MS = 220;
 const TAP_MAX_MOVE_PX = 12;
 const DOUBLE_TAP_WINDOW_MS = 280;
 const MOVE_SEND_INTERVAL_MS = 16;
+const POINTER_SPEED = 1.65;
+const SCROLL_SPEED = 480.0;
+const SCROLL_SEND_INTERVAL_MS = 28;
+const SCROLL_MOMENTUM_DECAY = 0.86;
+const SCROLL_MOMENTUM_MIN_VELOCITY = 0.04;
+const SCROLL_MOMENTUM_INTERVAL_MS = 16;
 
 let activeTouches = new Map();
 let primaryTouchId = null;
@@ -18,6 +26,13 @@ let twoFingerTapCandidate = null;
 let moveAccumulator = { dx: 0, dy: 0 };
 let lastMoveSentAt = 0;
 let pendingMoveFlush = null;
+let lastTwoFingerCenter = null;
+let lastTwoFingerMoveAt = 0;
+let scrollVelocity = 0;
+let scrollAccumulator = 0;
+let lastScrollSentAt = 0;
+let pendingScrollFlush = null;
+let momentumTimer = null;
 
 function postJson(url, payload) {
   return fetch(url, {
@@ -42,9 +57,14 @@ function sendClick(action) {
   postJson("/api/click", { action });
 }
 
+function sendButton(button, action) {
+  pulse();
+  postJson("/api/button", { button, action });
+}
+
 function queueMove(dx, dy) {
-  moveAccumulator.dx += dx;
-  moveAccumulator.dy += dy;
+  moveAccumulator.dx += dx * POINTER_SPEED;
+  moveAccumulator.dy += dy * POINTER_SPEED;
 
   const now = performance.now();
   if (now - lastMoveSentAt < MOVE_SEND_INTERVAL_MS) {
@@ -79,6 +99,66 @@ function flushMove() {
   moveAccumulator = { dx: 0, dy: 0 };
   lastMoveSentAt = performance.now();
   postJson("/api/move", payload);
+}
+
+function queueScroll(deltaY) {
+  scrollAccumulator += -deltaY * SCROLL_SPEED;
+
+  const now = performance.now();
+  if (now - lastScrollSentAt < SCROLL_SEND_INTERVAL_MS) {
+    scheduleScrollFlush();
+    return;
+  }
+
+  flushScroll();
+}
+
+function scheduleScrollFlush() {
+  if (pendingScrollFlush !== null) {
+    return;
+  }
+
+  pendingScrollFlush = setTimeout(() => {
+    pendingScrollFlush = null;
+    flushScroll();
+  }, SCROLL_SEND_INTERVAL_MS);
+}
+
+function flushScroll() {
+  if (Math.abs(scrollAccumulator) < 1) {
+    return;
+  }
+
+  const scrollSteps = Math.trunc(scrollAccumulator);
+  scrollAccumulator -= scrollSteps;
+  lastScrollSentAt = performance.now();
+  postJson("/api/scroll", { amount: scrollSteps });
+}
+
+function stopScrollMomentum() {
+  if (momentumTimer !== null) {
+    clearInterval(momentumTimer);
+    momentumTimer = null;
+  }
+}
+
+function startScrollMomentum() {
+  stopScrollMomentum();
+
+  let velocity = scrollVelocity;
+  if (Math.abs(velocity) < SCROLL_MOMENTUM_MIN_VELOCITY) {
+    return;
+  }
+
+  momentumTimer = setInterval(() => {
+    velocity *= SCROLL_MOMENTUM_DECAY;
+    if (Math.abs(velocity) < SCROLL_MOMENTUM_MIN_VELOCITY) {
+      stopScrollMomentum();
+      return;
+    }
+
+    queueScroll(velocity * SCROLL_MOMENTUM_INTERVAL_MS);
+  }, SCROLL_MOMENTUM_INTERVAL_MS);
 }
 
 function pulse() {
@@ -135,11 +215,15 @@ function handleTouchStart(event) {
   }
 
   if (activeTouches.size === 2) {
+    stopScrollMomentum();
     twoFingerTapCandidate = {
       startedAt: performance.now(),
       points: new Map(activeTouches),
       moved: false,
     };
+    lastTwoFingerCenter = getTouchCenter();
+    lastTwoFingerMoveAt = performance.now();
+    scrollVelocity = 0;
   }
 
   if (activeTouches.size === 1 && primaryTouchId === null) {
@@ -176,6 +260,19 @@ function handleTouchMove(event) {
       queueMove(dx, dy);
     }
   }
+
+  if (activeTouches.size === 2) {
+    const center = getTouchCenter();
+    if (center && lastTwoFingerCenter) {
+      const now = performance.now();
+      const deltaY = center.y - lastTwoFingerCenter.y;
+      const elapsed = Math.max(1, now - lastTwoFingerMoveAt);
+      scrollVelocity = deltaY / elapsed;
+      lastTwoFingerMoveAt = now;
+      queueScroll(deltaY);
+    }
+    lastTwoFingerCenter = center;
+  }
 }
 
 function handleTouchEnd(event) {
@@ -185,6 +282,7 @@ function handleTouchEnd(event) {
 
   event.preventDefault();
   flushMove();
+  flushScroll();
 
   const endedTouches = Array.from(event.changedTouches);
   const wasTwoFingerTap = isTwoFingerTap(endedTouches);
@@ -218,6 +316,8 @@ function handleTouchEnd(event) {
   if (activeTouches.size === 0) {
     primaryTouchId = null;
     twoFingerTapCandidate = null;
+    lastTwoFingerCenter = null;
+    startScrollMomentum();
   }
 }
 
@@ -261,10 +361,32 @@ function handleTouchCancel(event) {
 
   event.preventDefault();
   flushMove();
+  flushScroll();
   activeTouches.clear();
   primaryTouchId = null;
   startPoint = null;
   lastPoint = null;
+  lastTwoFingerCenter = null;
+  scrollVelocity = 0;
+  stopScrollMomentum();
+}
+
+function getTouchCenter() {
+  if (activeTouches.size === 0) {
+    return null;
+  }
+
+  let x = 0;
+  let y = 0;
+  for (const point of activeTouches.values()) {
+    x += point.x;
+    y += point.y;
+  }
+
+  return {
+    x: x / activeTouches.size,
+    y: y / activeTouches.size,
+  };
 }
 
 trackpad.addEventListener("touchstart", handleTouchStart, { passive: false });
@@ -272,8 +394,38 @@ trackpad.addEventListener("touchmove", handleTouchMove, { passive: false });
 trackpad.addEventListener("touchend", handleTouchEnd, { passive: false });
 trackpad.addEventListener("touchcancel", handleTouchCancel, { passive: false });
 fullscreenButton.addEventListener("click", enterFullscreen);
+wireMouseButton(leftClickButton, "left");
+wireMouseButton(rightClickButton, "right");
 document.addEventListener("fullscreenchange", updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 document.addEventListener("msfullscreenchange", updateFullscreenButton);
 
 document.addEventListener("gesturestart", (event) => event.preventDefault());
+
+function wireMouseButton(element, button) {
+  let pressed = false;
+
+  element.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    element.setPointerCapture(event.pointerId);
+    pressed = true;
+    sendButton(button, "down");
+  });
+
+  element.addEventListener("pointerup", (event) => {
+    event.preventDefault();
+    if (!pressed) {
+      return;
+    }
+    pressed = false;
+    sendButton(button, "up");
+  });
+
+  element.addEventListener("pointercancel", () => {
+    if (!pressed) {
+      return;
+    }
+    pressed = false;
+    sendButton(button, "up");
+  });
+}

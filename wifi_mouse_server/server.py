@@ -22,6 +22,7 @@ def create_app() -> Flask:
         template_folder=str(package_dir / "templates"),
         static_folder=str(package_dir / "static"),
     )
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
     app.register_blueprint(create_routes(MouseService()))
     return app
 

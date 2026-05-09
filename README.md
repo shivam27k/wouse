@@ -168,32 +168,6 @@ Available variables:
         `-- index.html
 ```
 
-## Sharing The App
-
-For GitHub, commit the source code and upload built binaries through GitHub Releases.
-
-Recommended release asset:
-
-```text
-Wouse.exe
-```
-
-Do not commit build folders such as:
-
-```text
-dist/
-build/
-.venv/
-```
-
-For a more polished public release, create an installer such as:
-
-```text
-WouseSetup.exe
-```
-
-using a Windows installer tool like Inno Setup, then upload the installer to GitHub Releases.
-
 ## Security Notes
 
 This app is designed for trusted local networks.
